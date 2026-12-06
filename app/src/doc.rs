@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// For the origin notice required under GPLv3 section 7(b), see NOTICE.md in the project root.
+
 //! Data model and self-contained raster drawing for a screenshot annotation.
 use crate::image::{Img, RectI};
 use eframe::egui::{pos2, Color32, Pos2, Rect, Vec2};

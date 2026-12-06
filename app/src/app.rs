@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// For the origin notice required under GPLv3 section 7(b), see NOTICE.md in the project root.
+
 //! The window: tool bar on top, editor canvas in the middle, properties and
 //! capture settings on the right, recent captures at the bottom, plus the
 //! full-screen selection overlay used while capturing.
@@ -846,6 +849,9 @@ impl ScreenyApp {
                 ui.label("Bildschirmaufnahmen und Bildbearbeitung für Windows");
                 ui.add_space(8.0);
                 ui.label(egui::RichText::new("abartiggut GmbH").strong());
+                ui.label("Screeny wurde ursprünglich von abartiggut GmbH entwickelt.");
+                ui.label("GPLv3 (nur Version 3). Ohne Gewährleistung, soweit gesetzlich zulässig.");
+                ui.hyperlink_to("Lizenz und Weitergabe", "https://www.gnu.org/licenses/gpl-3.0.html");
                 ui.hyperlink_to("abartiggut.ch", "https://abartiggut.ch/");
                 ui.add_space(8.0);
                 close = ui.button("Schliessen").clicked();

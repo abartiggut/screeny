@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// For the origin notice required under GPLv3 section 7(b), see NOTICE.md in the project root.
+
 //! Windows screen access: grabbing pixels, finding windows, scrolling,
 //! and hiding our own window.
 

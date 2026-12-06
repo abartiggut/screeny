@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// For the origin notice required under GPLv3 section 7(b), see NOTICE.md in the project root.
+
 use crate::doc::{Kind, Style, Tool};
 use crate::editor::Shot;
 use crate::image::{Img, RectI};

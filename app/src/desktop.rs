@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// For the origin notice required under GPLv3 section 7(b), see NOTICE.md in the project root.
+
 //! Native Windows notification-area controls and the opt-in global Print key.
 use crate::worker::{Link, Msg};
 use serde_json::json;

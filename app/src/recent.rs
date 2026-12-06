@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// For the origin notice required under GPLv3 section 7(b), see NOTICE.md in the project root.
+
 //! File-backed recent captures. The index stores paths, never image contents.
 use crate::image::Img;
 use serde_json::{json, Value};

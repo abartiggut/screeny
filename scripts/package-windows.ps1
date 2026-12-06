@@ -40,6 +40,7 @@ try {
     New-Item -ItemType Directory -Path $stage,$dist -Force | Out-Null
     try {
         Copy-Item -LiteralPath $exe -Destination (Join-Path $stage 'Screeny.exe')
+        Copy-Item -LiteralPath (Join-Path $repo "LICENSE"),(Join-Path $repo "NOTICE.md") -Destination $stage
         $licenses = Join-Path $stage 'Drittanbieter'
         New-Item -ItemType Directory -Path $licenses | Out-Null
         $notice = [Collections.Generic.List[string]]::new()
@@ -49,7 +50,7 @@ try {
             $notice.Add(('{0} {1} | {2} | {3}' -f $dep.name,$dep.version,$dep.license,$dep.repository))
             $src = Split-Path -Parent $dep.manifest_path
             foreach ($file in (Get-ChildItem -LiteralPath $src -Recurse -File | Where-Object {
-                $_.Name -match '^(LICENSE|LICENCE|COPYING|COPYRIGHT|NOTICE|UNLICENSE|OFL|UFL|FONTLICENSE)([._ -]|$)'
+                $_.Name -match '(^|[-_])(LICENSE|LICENCE|COPYING|COPYRIGHT|NOTICE|UNLICENSE|OFL|UFL|FONTLICENSE)([._ -]|$)' -or ($dep.name -eq 'epaint_default_fonts' -and $_.Name -eq 'Hack-Regular.txt')
             })) {
                 $relative = $file.FullName.Substring($src.Length).TrimStart('\','/')
                 $dest = Join-Path (Join-Path $licenses ($dep.name+'-'+$dep.version)) $relative
@@ -63,6 +64,11 @@ try {
             New-Item -ItemType Directory -Path $rust -Force | Out-Null
             foreach ($name in @('LICENSE-MIT','LICENSE-APACHE','COPYRIGHT')) {
                 $file = Join-Path (Join-Path $sysroot 'share\doc\rust') $name
+                if (Test-Path -LiteralPath $file) { Copy-Item -LiteralPath $file -Destination $rust }
+            }
+            $catalogue = Join-Path $sysroot 'share\doc\rust\licenses'
+            foreach ($name in @('MIT.txt','Apache-2.0.txt','GCC-exception-3.1.txt')) {
+                $file = Join-Path $catalogue $name
                 if (Test-Path -LiteralPath $file) { Copy-Item -LiteralPath $file -Destination $rust }
             }
             $notice.Add('Rust-Standardbibliothek: MIT OR Apache-2.0')
@@ -83,7 +89,9 @@ Das Programm ist in diesem Paket nicht digital signiert. Windows kann einen
 Hinweis anzeigen. Verwende das Paket nur aus einer vertrauenswürdigen Quelle.
 
 Infos zu Version, Hersteller und Website: Schaltfläche «Info» in Screeny.
+GPLv3 und Herkunftshinweis: LICENSE und NOTICE.md.
 Abhängigkeiten und Lizenztexte: DRITTANBIETER.txt und Ordner Drittanbieter.
+Vor der öffentlichen Weitergabe der EXE: passenden vollständigen Quellcode nach GPLv3 zusammen mit dem Download zugänglich machen.
 "@ | Set-Content -LiteralPath (Join-Path $stage 'START-HIER.txt') -Encoding utf8
 
         $zip = Join-Path $dist "Screeny-$($package.version)-Windows-x64.zip"

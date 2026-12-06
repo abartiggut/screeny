@@ -2,6 +2,7 @@
 name = "screeny"
 version = "0.3.0-preview.1"
 edition = "2021"
+license = "GPL-3.0-only"
 
 [dependencies]
 eframe = "0.31"

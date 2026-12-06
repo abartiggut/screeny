@@ -31,4 +31,4 @@ Vor einer Live-Aufnahme blendet Screeny einen sichtbaren Hinweis ein; es gibt ke
 
 ## Quellcode
 
-Für Screenys eigenen Quellcode ist noch keine Open-Source-Lizenz festgelegt. Die Rust-Abhängigkeiten behalten ihre eigenen Lizenzen. Das portable Paket sammelt deren Lizenzhinweise. Bildschirmaufnahmen und Doku-Dateien gehören nicht ins Repository.
+Screenys eigener Quellcode steht unter [GPL-3.0-only](LICENSE). Der Herkunftshinweis zu abartiggut GmbH steht in [NOTICE.md](NOTICE.md). Abhängigkeiten und eingebettete Schriften behalten ihre eigenen Lizenzen. Verbesserungen sind als Pull Request willkommen: siehe [CONTRIBUTING.md](CONTRIBUTING.md). Bildschirmaufnahmen und Doku-Dateien gehören nicht ins Repository.

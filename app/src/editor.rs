@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// For the origin notice required under GPLv3 section 7(b), see NOTICE.md in the project root.
+
 //! Screeny's annotation canvas and image history.
 use crate::doc::{Doc, Kind, Style, Tool};
 use crate::image::{Img, RectI};

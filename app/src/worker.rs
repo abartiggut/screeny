@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// For the origin notice required under GPLv3 section 7(b), see NOTICE.md in the project root.
+
 //! Background jobs: taking the first screen picture, the automatic and the
 //! manual scrolling capture. Each job reports back through a channel.
 
