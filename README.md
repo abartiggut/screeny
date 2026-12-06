@@ -5,7 +5,7 @@ Windows-App für Screenshots, Markierungen und bebilderte Anleitungen von [abart
 - Bereiche, Fenster und ganzen Monitor aufnehmen.
 - Vertikal scrollende Inhalte aus überlappenden Aufnahmen zusammensetzen.
 - Bilder mit Pfeilen, Formen, Text, transparenten Sprechblasen und Nummern markieren. Zuschneiden, drehen, per Rechtsklick **Bild kopieren** oder als PNG/JPEG exportieren.
-- Optional die Druck-Taste verwenden und Screeny im Windows-Infobereich starten. Bei Konflikten mit dem Snipping Tool fragt Screeny nach, bevor es die Windows-Belegung ändert.
+- Screeny kann optional im Windows-Infobereich starten und Aufnahmen über die Druck-Taste auslösen. Ist die Taste dem Snipping Tool zugewiesen, ändert Screeny die Windows-Belegung nur mit deiner Zustimmung.
 
 ![Screeny-Vorschau mit fiktiven Daten](docs/screeny-vorschau.png)
 
