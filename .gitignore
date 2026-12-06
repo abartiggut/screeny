@@ -1,0 +1,17 @@
+# Local build output and screenshots
+/app/target/
+/app/shots/
+/checks/
+
+# Local artifact and investigation workspace
+/capture/
+/craft.json
+/feed.json
+/questions.json
+/usage.json
+/agent-session.jsonl
+/build-activity.log
+/inbox/
+/pinned/
+/reference/
+/investigation.cany/

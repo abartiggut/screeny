@@ -1,0 +1,34 @@
+# Screeny
+
+Windows-App für Screenshots, Markierungen und bebilderte Anleitungen von [abartiggut GmbH](https://abartiggut.ch/).
+
+- Bereiche, Fenster und ganzen Monitor aufnehmen.
+- Vertikal scrollende Inhalte aus überlappenden Aufnahmen zusammensetzen.
+- Bilder mit Pfeilen, Formen, Text, transparenten Sprechblasen und Nummern markieren. Zuschneiden, drehen, per Rechtsklick **Bild kopieren** oder als PNG/JPEG exportieren.
+- Optional die Druck-Taste verwenden und Screeny im Windows-Infobereich starten. Bei Konflikten mit dem Snipping Tool fragt Screeny nach, bevor es die Windows-Belegung ändert.
+
+![Screeny-Vorschau mit fiktiven Daten](docs/screeny-vorschau.png)
+
+## Lokal bauen
+
+Mit dem im Repository angegebenen Rust-Toolchain und dem passenden Windows-Linker:
+
+```powershell
+cd app
+cargo build --locked
+cargo test --locked
+```
+
+Für ein portables x64-Paket im Projektordner `pwsh -File .\scripts\package-windows.ps1` ausführen. Das Skript legt ZIP und Prüfsumme in `app/target/dist` ab. Die EXE ist nicht digital signiert.
+
+Screeny setzt Scrollaufnahmen nach Bildüberlappung zusammen. Wähle den scrollenden Inhalt möglichst eng, scrolle nur in eine Richtung und lass die Bilder ausreichend überlappen. Bei mehrdeutiger Überlappung bricht Screeny ab. Weichzeichnung eignet sich nicht zum Schwärzen vertraulicher Inhalte.
+
+## Lokaler MCP
+
+Optional kann Screeny einen lokalen MCP-Client beim Schreiben von Dokumentationen unterstützen. Mit dem vollständigen Pfad der EXE und den Argumenten `--mcp --workspace <Doku-Ordner>` starten. Der Client muss in einer interaktiven Windows-Sitzung laufen. Der Prozess spricht über Standard-Ein- und Ausgabe, nicht über einen Netzwerkport.
+
+Vor einer Live-Aufnahme blendet Screeny einen sichtbaren Hinweis ein; es gibt keinen separaten Bestätigungsklick. Die Aufnahmen liegen im gewählten Ordner, Vorschauen gehen auf Anfrage an den MCP-Client. Verwende nur freigegebene Bildschirmbereiche und beachte, wie dein Client die Bilddaten weiterverarbeitet.
+
+## Quellcode
+
+Für Screenys eigenen Quellcode ist noch keine Open-Source-Lizenz festgelegt. Die Rust-Abhängigkeiten behalten ihre eigenen Lizenzen. Das portable Paket sammelt deren Lizenzhinweise. Bildschirmaufnahmen und Doku-Dateien gehören nicht ins Repository.
