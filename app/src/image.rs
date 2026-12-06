@@ -3,8 +3,9 @@
 
 //! Simple RGBA image buffer with PNG and JPEG support.
 
-use std::io::{BufWriter, Write};
-use std::path::Path;
+use std::fs::{self, File, OpenOptions};
+use std::io::{BufWriter, ErrorKind, Write};
+use std::path::{Path, PathBuf};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub struct RectI {
@@ -162,13 +163,43 @@ impl Img {
         if let Some(dir) = path.parent() {
             std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
         }
-        let file = std::fs::File::create(path).map_err(|e| e.to_string())?;
-        let w = BufWriter::new(file);
-        let mut enc = png::Encoder::new(w, self.w as u32, self.h as u32);
+        self.write_png(File::create(path).map_err(|e| e.to_string())?)
+    }
+
+    /// Reserve each automatic filename exclusively, also across processes.
+    pub fn save_new_png(&self, directory: &Path, stem: &str) -> Result<PathBuf, String> {
+        fs::create_dir_all(directory).map_err(|e| e.to_string())?;
+        for suffix in 1..=u32::MAX {
+            let name = if suffix == 1 {
+                format!("{stem}.png")
+            } else {
+                format!("{stem}_{suffix}.png")
+            };
+            let path = directory.join(name);
+            match OpenOptions::new().write(true).create_new(true).open(&path) {
+                Ok(file) => match self.write_png(file) {
+                    Ok(()) => return Ok(path),
+                    Err(err) => {
+                        // The writer closed. Remove only our incomplete new file.
+                        let _ = fs::remove_file(&path);
+                        return Err(err);
+                    }
+                },
+                Err(err) if err.kind() == ErrorKind::AlreadyExists => continue,
+                Err(err) => return Err(err.to_string()),
+            }
+        }
+        Err("Keine freie Dateinummer verfügbar.".into())
+    }
+
+    fn write_png(&self, file: File) -> Result<(), String> {
+        let mut w = BufWriter::new(file);
+        let mut enc = png::Encoder::new(&mut w, self.w as u32, self.h as u32);
         enc.set_color(png::ColorType::Rgba);
         enc.set_depth(png::BitDepth::Eight);
         let mut writer = enc.write_header().map_err(|e| e.to_string())?;
         writer.write_image_data(&self.px).map_err(|e| e.to_string())?;
-        Ok(())
+        writer.finish().map_err(|e| e.to_string())?;
+        w.flush().map_err(|e| e.to_string())
     }
 }

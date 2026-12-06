@@ -136,31 +136,39 @@ fn migrate(folder: &Path) -> Vec<PathBuf> {
         .flatten()
         .filter_map(Result::ok)
         .filter(|e| e.file_type().is_ok_and(|t| t.is_file()))
-        .filter(|e| e.file_name().to_str().is_some_and(is_old_capture))
+        .filter_map(|e| {
+            let name = e.file_name();
+            let (stamp, ordinal) = capture_sort_key(name.to_str()?)?;
+            Some((stamp.to_owned(), ordinal, name, e.path()))
+        })
         .collect();
-    items.sort_unstable_by_key(|e| std::cmp::Reverse(e.file_name()));
+    items.sort_unstable_by(|a, b| (b.0.as_str(), b.1, &b.2).cmp(&(a.0.as_str(), a.1, &a.2)));
     items
         .into_iter()
         .take(COUNT)
-        .filter_map(|e| e.path().canonicalize().ok())
+        .filter_map(|(_, _, _, path)| path.canonicalize().ok())
         .collect()
 }
 
-fn is_old_capture(s: &str) -> bool {
+fn capture_sort_key(s: &str) -> Option<(&str, u32)> {
     let b = s.as_bytes();
-    b.len() > 14
-        && b[6] == b'_'
-        && b[13] == b'_'
-        && b[..6].iter().all(u8::is_ascii_digit)
-        && b[7..13].iter().all(u8::is_ascii_digit)
-        && [
-            "Bildschirmfoto.png",
-            "Vollbild.png",
-            "Scrollaufnahme.png",
-            "Scrollbild.png",
-            "Panorama.png",
-        ]
-        .contains(&s.get(14..).unwrap_or(""))
+    if b.len() <= 14 || b[6] != b'_' || b[13] != b'_'
+        || !b[..6].iter().all(u8::is_ascii_digit)
+        || !b[7..13].iter().all(u8::is_ascii_digit) {
+        return None;
+    }
+    let tail = s.get(14..)?.strip_suffix(".png")?;
+    let (label, ordinal) = if let Some((label, suffix)) = tail.rsplit_once('_') {
+        if suffix.is_empty() || !suffix.bytes().all(|b| b.is_ascii_digit()) {
+            return None;
+        }
+        (label, suffix.parse::<u32>().ok().filter(|n| *n >= 2)?)
+    } else {
+        (tail, 1)
+    };
+    ["Bildschirmfoto", "Vollbild", "Scrollaufnahme", "Scrollbild", "Panorama"]
+        .contains(&label)
+        .then(|| (&s[..13], ordinal))
 }
 
 fn load_image(p: &Path, budget: u64) -> Result<Img, image::ImageError> {
@@ -190,6 +198,14 @@ fn load_image(p: &Path, budget: u64) -> Result<Img, image::ImageError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn recognizes_numbered_autosaves() {
+        assert_eq!(capture_sort_key("261204_214003_Bildschirmfoto.png"), Some(("261204_214003", 1)));
+        assert!(capture_sort_key("261204_214003_Vollbild_10.png") > capture_sort_key("261204_214003_Vollbild_9.png"));
+        assert_eq!(capture_sort_key("261204_214003_Vollbild_export.png"), None);
+        assert_eq!(capture_sort_key("261204_214003_Vollbild_0.png"), None);
+    }
 
     #[test]
     fn migrates_old_captures_reopens_saved_files_and_retains_sources() {

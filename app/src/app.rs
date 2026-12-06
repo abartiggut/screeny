@@ -329,9 +329,9 @@ impl ScreenyApp {
             });
         }
         if captured && self.autosave {
-            let path = self.folder.join(format!("{}_{}.png", capture::stamp(), label.replace(' ', "_")));
-            match img.save_png(&path) {
-                Ok(()) => {
+            let stem = format!("{}_{}", capture::stamp(), label.replace(' ', "_"));
+            match img.save_new_png(&self.folder, &stem) {
+                Ok(path) => {
                     msgs.push(format!("gespeichert als {}", path.file_name().unwrap().to_string_lossy()));
                     saved_to = Some(path);
                 }

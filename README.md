@@ -23,6 +23,8 @@ Für ein portables x64-Paket im Projektordner `pwsh -File .\scripts\package-wind
 
 Screeny setzt Scrollaufnahmen nach Bildüberlappung zusammen. Wähle den scrollenden Inhalt möglichst eng, scrolle nur in eine Richtung und lass die Bilder ausreichend überlappen. Bei mehrdeutiger Überlappung bricht Screeny ab. Weichzeichnung eignet sich nicht zum Schwärzen vertraulicher Inhalte.
 
+Automatisch gespeicherte Aufnahmen überschreiben keine vorhandenen Dateien. Ist ein Dateiname schon belegt, vergibt Screeny eine laufende Nummer.
+
 ## Lokaler MCP
 
 Optional kann Screeny einen lokalen MCP-Client beim Schreiben von Dokumentationen unterstützen. Mit dem vollständigen Pfad der EXE und den Argumenten `--mcp --workspace <Doku-Ordner>` starten. Der Client muss in einer interaktiven Windows-Sitzung laufen. Der Prozess spricht über Standard-Ein- und Ausgabe, nicht über einen Netzwerkport.

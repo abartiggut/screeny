@@ -72,3 +72,40 @@ fn transparent_speech_bubble_keeps_background_and_outline() {
     assert_eq!(&transparent.px[center..center + 4], &shot.doc.base.px[center..center + 4]);
     assert_ne!(transparent.px, shot.doc.base.px, "the outline must still render");
 }
+
+#[test]
+fn simultaneous_autosaves_keep_both_original_images() {
+    use std::sync::Barrier;
+    let dir = std::env::temp_dir().join(format!("screeny-autosave-{}", std::process::id()));
+    std::fs::create_dir(&dir).expect("isolated autosave test directory");
+    let label = "261206_160218_Bildschirmfoto";
+    let mut original = Img::new(1, 1);
+    original.px.copy_from_slice(&[99, 40, 80, 255]);
+    let path = original.save_new_png(&dir, label).unwrap();
+    assert_eq!(path.file_name().unwrap(), format!("{label}.png").as_str());
+    let start = Barrier::new(2);
+    let outputs = std::thread::scope(|scope| {
+        let run = |rgba: [u8; 4]| {
+            let mut img = Img::new(1, 1);
+            img.px.copy_from_slice(&rgba);
+            start.wait();
+            (img.save_new_png(&dir, label).unwrap(), img.px)
+        };
+        let a = scope.spawn(move || run([252, 19, 3, 255]));
+        let b = scope.spawn(move || run([3, 19, 252, 255]));
+        [a.join().unwrap(), b.join().unwrap()]
+    });
+    assert_ne!(outputs[0].0, outputs[1].0);
+    let mut names = outputs.iter().map(|(f, _)| f.file_name().unwrap().to_string_lossy().into_owned()).collect::<Vec<_>>();
+    names.sort();
+    assert_eq!(names, [format!("{label}_2.png"), format!("{label}_3.png")]);
+    assert_eq!(Img::load_png(&path).unwrap().px, original.px);
+    for (file, pixels) in outputs {
+        assert_eq!(Img::load_png(&file).unwrap().px, pixels);
+        std::fs::remove_file(file).unwrap();
+    }
+    assert!(Img::new(0, 0).save_new_png(&dir, label).is_err());
+    assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1, "do not leave a partial PNG");
+    std::fs::remove_file(path).unwrap();
+    std::fs::remove_dir(dir).unwrap();
+}
