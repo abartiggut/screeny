@@ -5,11 +5,10 @@ edition = "2021"
 license = "GPL-3.0-only"
 
 [dependencies]
-eframe = "0.31"
+eframe = { version = "0.31", default-features = false, features = ["accesskit", "default_fonts", "glow"] }
 raw-window-handle = "0.6"
-png = "0.17"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
-rfd = "0.15"
+rfd = { version = "0.15", default-features = false }
 arboard = "3"
 ab_glyph = "0.2"
 serde_json = "1"

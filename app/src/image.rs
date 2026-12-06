@@ -102,38 +102,10 @@ impl Img {
     }
 
     pub fn load_png(path: &Path) -> Result<Img, String> {
-        let file = std::fs::File::open(path).map_err(|e| e.to_string())?;
-        let mut dec = png::Decoder::new(std::io::BufReader::new(file));
-        dec.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);
-        let mut reader = dec.read_info().map_err(|e| e.to_string())?;
-        let mut buf = vec![0; reader.output_buffer_size()];
-        let info = reader.next_frame(&mut buf).map_err(|e| e.to_string())?;
-        let (w, h) = (info.width as usize, info.height as usize);
-        let mut img = Img::new(w, h);
-        let data = &buf[..info.buffer_size()];
-        match info.color_type {
-            png::ColorType::Rgba => img.px.copy_from_slice(&data[..w * h * 4]),
-            png::ColorType::Rgb => {
-                for (d, s) in img.px.chunks_exact_mut(4).zip(data.chunks_exact(3)) {
-                    d[..3].copy_from_slice(s);
-                    d[3] = 255;
-                }
-            }
-            png::ColorType::GrayscaleAlpha => {
-                for (d, s) in img.px.chunks_exact_mut(4).zip(data.chunks_exact(2)) {
-                    d[..3].fill(s[0]);
-                    d[3] = s[1];
-                }
-            }
-            png::ColorType::Grayscale => {
-                for (d, s) in img.px.chunks_exact_mut(4).zip(data.iter()) {
-                    d[..3].fill(*s);
-                    d[3] = 255;
-                }
-            }
-            png::ColorType::Indexed => return Err("Palettenbild wird nicht unterstützt".into()),
-        }
-        Ok(img)
+        let file = File::open(path).map_err(|e| e.to_string())?;
+        let reader = image::ImageReader::with_format(std::io::BufReader::new(file), image::ImageFormat::Png);
+        let rgba = reader.decode().map_err(|e| e.to_string())?.into_rgba8();
+        Ok(Img { w: rgba.width() as usize, h: rgba.height() as usize, px: rgba.into_raw() })
     }
 
     pub fn load_jpeg(path: &Path) -> Result<Img, String> {
@@ -194,12 +166,18 @@ impl Img {
 
     fn write_png(&self, file: File) -> Result<(), String> {
         let mut w = BufWriter::new(file);
-        let mut enc = png::Encoder::new(&mut w, self.w as u32, self.h as u32);
-        enc.set_color(png::ColorType::Rgba);
-        enc.set_depth(png::BitDepth::Eight);
-        let mut writer = enc.write_header().map_err(|e| e.to_string())?;
-        writer.write_image_data(&self.px).map_err(|e| e.to_string())?;
-        writer.finish().map_err(|e| e.to_string())?;
+        write_png(&mut w, &self.px, self.w as u32, self.h as u32)?;
         w.flush().map_err(|e| e.to_string())
     }
+}
+
+/// The same PNG encoder serves local exports and MCP images.
+pub fn write_png(output: impl Write, rgba: &[u8], width: u32, height: u32) -> Result<(), String> {
+    use image::ImageEncoder;
+    if width == 0 || height == 0 || u64::from(width) * u64::from(height) != (rgba.len() / 4) as u64 || rgba.len() % 4 != 0 {
+        return Err("Ungültige Bildgrösse für PNG.".into());
+    }
+    image::codecs::png::PngEncoder::new(output)
+        .write_image(rgba, width, height, image::ExtendedColorType::Rgba8)
+        .map_err(|e| e.to_string())
 }

@@ -5,7 +5,7 @@ use crate::{capture, image::RectI};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use eframe::egui;
 use serde_json::{json, Value};
-use std::{fs::{self, File}, io::{self, BufRead, Cursor, Read, Write},
+use std::{fs::{self, File}, io::{self, BufRead, Read, Write},
     path::{Path, PathBuf}, process::{Command, Stdio},
     sync::{atomic::{AtomicBool, Ordering}, Arc}, time::{Duration, Instant}};
 
@@ -160,14 +160,9 @@ fn preview(root: &Path, args: &Value) -> Result<Value, String> {
 }
 
 fn png_bytes(rgba: &[u8], w: u32, h: u32) -> Result<Vec<u8>,String> {
-    let mut bytes = Cursor::new(Vec::new());
-    let mut enc = png::Encoder::new(&mut bytes,w,h);
-    enc.set_color(png::ColorType::Rgba);
-    enc.set_depth(png::BitDepth::Eight);
-    let mut writer = enc.write_header().map_err(message)?;
-    writer.write_image_data(rgba).map_err(message)?;
-    writer.finish().map_err(message)?;
-    Ok(bytes.into_inner())
+    let mut bytes = Vec::new();
+    crate::image::write_png(&mut bytes, rgba, w, h)?;
+    Ok(bytes)
 }
 fn plain(v: &Value, max: usize) -> Result<String,String> {
     let s = v.as_str().filter(|s| !s.trim().is_empty() && s.chars().count() <= max).ok_or("Invalid title or step text")?;
