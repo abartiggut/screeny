@@ -19,7 +19,7 @@ cargo build --locked
 cargo test --locked
 ```
 
-Für ein portables x64-Paket im Projektordner `pwsh -File .\scripts\package-windows.ps1` ausführen. Das Skript legt ZIP und Prüfsumme in `app/target/dist` ab. Die EXE ist nicht digital signiert.
+Für ein portables x64-Paket im Projektordner `pwsh -File .\scripts\package-windows.ps1` ausführen. Das Skript legt ZIP und Prüfsumme in `app/target/dist` ab. Ein lokaler Build ist nicht automatisch signiert. Offizielle signierte Windows-Pakete findest du unter [Releases](https://github.com/abartiggut/screeny/releases). Der Herausgeber der digitalen Signatur lautet «Abartiggut GmbH». Mit `-RequireOfficialSignature` verlangt das Paket-Skript eine gültige Signatur mit Zeitstempel.
 
 Screeny setzt Scrollaufnahmen nach Bildüberlappung zusammen. Wähle den scrollenden Inhalt möglichst eng, scrolle nur in eine Richtung und lass die Bilder ausreichend überlappen. Bei mehrdeutiger Überlappung bricht Screeny ab. Weichzeichnung eignet sich nicht zum Schwärzen vertraulicher Inhalte.
 

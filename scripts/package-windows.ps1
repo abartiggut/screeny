@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$TargetDir, [switch]$SkipBuild)
+param([string]$TargetDir, [switch]$SkipBuild, [switch]$RequireOfficialSignature)
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
@@ -29,6 +29,19 @@ try {
         throw 'EXE version information does not match Cargo metadata.'
     }
 
+    $signature = Get-AuthenticodeSignature -LiteralPath $exe
+    $publisher = if ($signature.SignerCertificate) {
+        $signature.SignerCertificate.GetNameInfo([Security.Cryptography.X509Certificates.X509NameType]::SimpleName, $false)
+    }
+    $officialSignature = ($signature.Status -eq 'Valid' -and $publisher -ieq 'Abartiggut GmbH' -and [bool]$signature.TimeStamperCertificate)
+    if ($RequireOfficialSignature -and !$officialSignature) {
+        throw 'The release EXE must have a valid, timestamped Authenticode signature by Abartiggut GmbH.'
+    }
+    $signatureNotice = if ($officialSignature) {
+        'Screeny.exe ist digital signiert. Herausgeber: Abartiggut GmbH. Windows SmartScreen kann bei einem neuen Download trotzdem einen Hinweis anzeigen.'
+    } else {
+        'Dieses Paket hat keine verifizierte offizielle Screeny-Signatur. Verwende es nur aus einer vertrauenswürdigen Quelle.'
+    }
     $runtime = @{}
     cargo tree --locked --target $target --edges normal --prefix none --format '{p}' | ForEach-Object {
         if ($_ -match '^(\S+) v(\S+)') { $runtime[($Matches[1]+'@'+$Matches[2])] = $true }
@@ -85,8 +98,7 @@ abartiggut GmbH · https://abartiggut.ch/
 4. Zum vollständigen Beenden im Infobereich «Screeny beenden» wählen.
    Wenn du den Ordner verschiebst, richte einen aktiven Autostart neu ein.
 
-Das Programm ist in diesem Paket nicht digital signiert. Windows kann einen
-Hinweis anzeigen. Verwende das Paket nur aus einer vertrauenswürdigen Quelle.
+$signatureNotice
 
 Infos zu Version, Hersteller und Website: Schaltfläche «Info» in Screeny.
 GPLv3 und Herkunftshinweis: LICENSE und NOTICE.md.
